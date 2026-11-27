@@ -1,87 +1,141 @@
-import React from 'react';
-import { useTranslation } from 'react-i18next';
-import { motion } from 'framer-motion';
-import heroImg from "../assets/Images/Hero.webp"
-
-import cv from "../assets/CV/AhmedSamir-resume.pdf"
-const Hero: React.FC = () => {
-  const { t } = useTranslation();
-
+﻿import { lazy, Suspense, useRef } from 'react';
+import { ArrowDown } from 'lucide-react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { useCopy } from '../hooks/useCopy';
+import LaptopFallback from './LaptopFallback';
+const DeveloperScene = lazy(() => import('./DeveloperScene'));
+export default function Hero({
+  reduceMotion,
+  entered,
+}: {
+  reduceMotion: boolean;
+  entered: boolean;
+}) {
+  const { copy } = useCopy();
+  const section = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: section,
+    offset: ['start start', 'end start'],
+  });
+  const y = useTransform(scrollYProgress, [0, 1], [0, 35]);
+  const rotate = useTransform(scrollYProgress, [0, 1], [0, -8]);
   return (
-    <section id="home" className="pt-20 pb-16 md:py-32 bg-gradient-to-br from-primary-50 to-white">
-      <div className="container mx-auto px-4 md:px-6">
-        <div className="flex flex-col md:flex-row items-center">
-          <motion.div
-            className="md:w-1/2 mb-8 md:mb-0 text-center md:text-left"
-            initial={{ opacity: 0, x: -50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5 }}
+    <section id="home" className="hero" ref={section}>
+      <div className="hero-grid" aria-hidden="true" />
+      <div className="hero-topline shell mono">
+        <span>
+          <i className="status-dot" />{' '}
+          {copy('INDEPENDENT SOFTWARE DEVELOPER', 'مطور برمجيات مستقل')}
+        </span>
+        <span>
+          {copy('CAIRO, EG', 'القاهرة، مصر')}{' '}
+          <bdi dir="ltr" className="coordinate">
+            30°02′ N / 31°14′ E
+          </bdi>
+        </span>
+      </div>
+      <div className="hero-stage shell">
+        <motion.div className="hero-type" style={{ y: reduceMotion ? 0 : y }}>
+          <motion.span
+            className="hero-preface mono"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: entered ? 1 : 0 }}
+            transition={{ delay: 0.2 }}
           >
-            <h2 className="text-xl md:text-2xl text-secondary-600 mb-2">
-              {t('hero.greeting')}
-            </h2>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-secondary-900 mb-4">
-              {t('hero.name')}
-            </h1>
-            <div className="flex items-center justify-center md:justify-start mb-6">
-              <div className="h-1 w-12 bg-primary-500 mr-4"></div>
-              <p className="text-lg md:text-xl text-primary-500">
-                {t('hero.profession')}
-              </p>
-            </div>
-            <p className="text-secondary-600 mb-8 max-w-md mx-auto md:mx-0">
-              {t('about.description')}
-            </p>
-            <div className='flex gap-2'>
-              <motion.a
-                href="#contact"
-                className="inline-block bg-primary-500 text-white px-8 py-3 rounded-md hover:bg-primary-600 transition-colors"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+            {copy(
+              'AHMED SAMIR — CODE WITH CHARACTER.',
+              'أحمد سمير — مطوّر برمجيات.',
+            )}
+          </motion.span>
+          <h1>
+            <span className="hero-line">
+              <motion.span
+                initial={{ y: '110%' }}
+                animate={{ y: entered ? 0 : '110%' }}
+                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
               >
-                {t('hero.cta')}
-              </motion.a>
-              <motion.a
-                href={cv}
-                download
-                className="inline-block bg-primary-500 text-white px-8 py-3 rounded-md hover:bg-primary-600 transition-colors"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                {copy('I MAKE', 'أحوّل')}
+              </motion.span>
+            </span>
+            <span className="hero-line hero-outline">
+              <motion.span
+                initial={{ y: '110%' }}
+                animate={{ y: entered ? 0 : '110%' }}
+                transition={{
+                  delay: 0.12,
+                  duration: 1,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
               >
-                {t('about.button')}
-              </motion.a>
-            </div>
-          </motion.div>
-
-          <motion.div
-            className="md:w-1/2"
-            initial={{ opacity: 0, x: 50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
-            <div
-              className="relative w-full max-w-3xl mx-auto rounded-lg shadow-xl overflow-hidden"
-              style={{ aspectRatio: '4 / 3' }} 
-            >
-              <img
-                src={heroImg}
-                alt="Professional Portrait"
-                width={800}
-                height={600}
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-                className="object-cover w-full h-full block"
-              />
-            </div>
-
-
-
-          </motion.div>
+                {copy('SOFTWARE', 'أفكارك')}
+              </motion.span>
+            </span>
+            <span className="hero-line hero-pulse">
+              <motion.span
+                initial={{ y: '110%' }}
+                animate={{ y: entered ? 0 : '110%' }}
+                transition={{
+                  delay: 0.25,
+                  duration: 1,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              >
+                {copy('FEEL ALIVE', 'إلى واقع')}
+                <span className="type-period">.</span>
+              </motion.span>
+            </span>
+          </h1>
+        </motion.div>
+        <motion.div
+          className="hero-sculpture"
+          style={{ rotate: reduceMotion ? 0 : rotate }}
+        >
+          <div className="sculpture-glow" />
+          <Suspense fallback={<LaptopFallback />}>
+            <DeveloperScene paused={reduceMotion} />
+          </Suspense>
+          <span className="scene-coordinate mono">
+            {copy('IDEA → WORKING SOFTWARE', 'من الفكرة إلى التطبيق')}
+          </span>
+          <span className="scene-label mono">
+            {copy('MOVE YOUR CURSOR', 'حرّك الماوس')} ↗
+          </span>
+        </motion.div>
+        <div className="hero-side-label mono" aria-hidden="true">
+          {copy('IMAGINE. ENGINEER. REPEAT.', 'فكرة. تطوير. تحسين.')}
         </div>
+        <motion.div
+          className="hero-bottomline"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: entered ? 1 : 0 }}
+          transition={{ delay: 0.8 }}
+        >
+          <a className="work-orbit" href="#portfolio">
+            <ArrowDown size={26} />
+            <span className="mono">
+              {copy('SELECTED WORK', 'أعمال مختارة')}
+            </span>
+          </a>
+          <p>
+            {copy(
+              'Thoughtful on the surface. Powerful underneath. I build digital experiences from the interface to the engine.',
+              'أطوّر مواقع وتطبيقات تجمع بين سهولة الاستخدام وقوة الأداء، من الواجهات إلى الخوادم وقواعد البيانات.',
+            )}
+          </p>
+          <div className="hero-workflow mono" aria-hidden="true">
+            <span>{copy('INTERFACE', 'واجهات الاستخدام')}</span>
+            <span>↓</span>
+            <span>{copy('API + DATABASE', 'الخوادم وقواعد البيانات')}</span>
+          </div>
+        </motion.div>
+      </div>
+      <div className="hero-index shell mono">
+        <span>{copy('SCROLL TO ENTER', 'اكتشف المزيد')} ↓</span>
+        <span dir="ltr">
+          REACT / NODE.JS / {copy('CREATIVE DEVELOPMENT', 'تطوير البرمجيات')}
+        </span>
+        <span>© {new Date().getFullYear()}</span>
       </div>
     </section>
   );
-};
-
-export default Hero;
+}

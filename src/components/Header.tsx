@@ -1,84 +1,139 @@
-import React, { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Menu, X } from 'lucide-react';
-import { motion } from 'framer-motion';
-import Logo from "../assets/Images/MyLogoWhite.webp"
+﻿import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import LanguageSwitcher from './LanguageSwitcher';
-interface HeaderProps {
-  scrollY: number;
-}
+import { useCopy } from '../hooks/useCopy';
 
-const Header: React.FC<HeaderProps> = ({ scrollY }) => {
-  const { t } = useTranslation();
-  const [isOpen, setIsOpen] = useState(false);
-
-  const toggleMenu = () => {
-    setIsOpen(!isOpen);
-  };
-
-  const closeMenu = () => {
-    setIsOpen(false);
-  };
-
-  const isScrolled = scrollY > 50;
-
+export default function Header() {
+  const { copy } = useCopy();
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState('home');
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const links = [
+    { id: 'home', label: copy('Home', 'الرئيسية') },
+    { id: 'portfolio', label: copy('Work', 'أعمالي') },
+    { id: 'process', label: copy('About', 'نبذة عني') },
+    { id: 'contact', label: copy('Contact', 'تواصل معي') },
+  ];
+  useEffect(() => {
+    let observer: IntersectionObserver;
+    const observeSections = () => {
+      observer?.disconnect();
+      observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) setActive(entry.target.id);
+          });
+        },
+        {
+          rootMargin: `-${Math.round(window.innerHeight * 0.15)}px 0px -${Math.round(window.innerHeight * 0.55)}px 0px`,
+        },
+      );
+      document
+        .querySelectorAll('main > section[id]')
+        .forEach((section) => observer.observe(section));
+    };
+    observeSections();
+    window.addEventListener('resize', observeSections);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', observeSections);
+    };
+  }, []);
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && open) {
+        setOpen(false);
+        menuButton.current?.focus();
+      }
+    };
+    const media = window.matchMedia('(min-width: 901px)');
+    const closeOnDesktop = () => {
+      if (media.matches) setOpen(false);
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    media.addEventListener('change', closeOnDesktop);
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape);
+      media.removeEventListener('change', closeOnDesktop);
+    };
+  }, [open]);
   return (
-    <motion.header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-white shadow-md py-4' : 'bg-transparent py-6'
-        }`}
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.5 }}
-    >
-      <div className="container mx-auto px-4 md:px-6">
-        <div className="flex justify-between items-center">
-          <a href="#" className="flex items-center">
-            <img src={Logo} alt="logo" className='h-10 ' />
-          </a>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
-            <a href="#home" className="text-secondary-900 hover:text-primary-500 transition-colors">{t('header.home')}</a>
-            <a href="#process" className="text-secondary-900 hover:text-primary-500 transition-colors">{t('header.services')}</a>
-            <a href="#portfolio" className="text-secondary-900 hover:text-primary-500 transition-colors">{t('header.portfolio')}</a>
-            <a href="#contact" className="bg-primary-500 text-white px-6 py-2 rounded-md hover:bg-primary-600 transition-colors">
-              {t('header.contact')}
+    <header className="site-header">
+      <div className="shell header-inner">
+        <a
+          className="brand"
+          href="#home"
+          dir="ltr"
+          aria-label={copy('Ahmed Samir — home', 'أحمد سمير — الرئيسية')}
+          onClick={() => setOpen(false)}
+        >
+          <span className="brand-mark" aria-hidden="true">
+            a<span>.</span>
+          </span>
+          <span>
+            ahmed samir<span className="brand-dot">.</span>
+          </span>
+        </a>
+        <nav
+          className="desktop-nav"
+          aria-label={copy('Main navigation', 'التنقل الرئيسي')}
+        >
+          {links.map((link) => (
+            <a
+              key={link.id}
+              href={`#${link.id}`}
+              className={active === link.id ? 'active' : ''}
+              aria-current={active === link.id ? 'location' : undefined}
+            >
+              {link.label}
             </a>
-            <LanguageSwitcher />
-          </nav>
-
-          {/* Mobile Menu Button */}
-          <button className="md:hidden text-secondary-900" onClick={toggleMenu}>
-            {isOpen ? <X size={24} /> : <Menu size={24} />}
+          ))}
+        </nav>
+        <div className="header-actions">
+          <LanguageSwitcher />
+          <a className="header-cta" href="#contact">
+            {copy('Let’s talk', 'تواصل معي')} <ArrowUpRight size={16} />
+          </a>
+          <button
+            ref={menuButton}
+            className="menu-toggle icon-button"
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            aria-controls="mobile-navigation"
+            aria-label={copy(
+              open ? 'Close menu' : 'Open menu',
+              open ? 'إغلاق القائمة' : 'فتح القائمة',
+            )}
+          >
+            {open ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
       </div>
-
-      {/* Mobile Navigation */}
-      {isOpen && (
-        <motion.div
-          className="md:hidden bg-white shadow-lg"
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: 'auto' }}
-          exit={{ opacity: 0, height: 0 }}
-          transition={{ duration: 0.3 }}
-        >
-          <nav className="flex flex-col space-y-4 p-4">
-            <a href="#home" className="text-secondary-900 hover:text-primary-500 py-2 transition-colors" onClick={closeMenu}>{t('header.home')}</a>
-            <a href="#process" className="text-secondary-900 hover:text-primary-500 py-2 transition-colors" onClick={closeMenu}>{t('header.services')}</a>
-            <a href="#portfolio" className="text-secondary-900 hover:text-primary-500 py-2 transition-colors" onClick={closeMenu}>{t('header.portfolio')}</a>
-            <a href="#contact" className="bg-primary-500 text-white px-6 py-2 rounded-md hover:bg-primary-600 transition-colors text-center" onClick={closeMenu}>
-              {t('header.contact')}
-            </a>
-            <div className='mx-auto'>
-              <LanguageSwitcher />
-
-            </div>
-          </nav>
-        </motion.div>
-      )}
-    </motion.header>
+      <AnimatePresence>
+        {open && (
+          <motion.nav
+            id="mobile-navigation"
+            className="mobile-nav"
+            aria-label={copy('Mobile navigation', 'قائمة التنقل')}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+          >
+            {links.map((link, index) => (
+              <a
+                key={link.id}
+                href={`#${link.id}`}
+                onClick={() => setOpen(false)}
+              >
+                <span className="mono">0{index + 1}</span>
+                {link.label}
+                <ArrowUpRight size={20} />
+              </a>
+            ))}
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </header>
   );
-};
-
-export default Header;
+}

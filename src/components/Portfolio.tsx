@@ -1,147 +1,234 @@
-import React from 'react';
-import { useTranslation } from 'react-i18next';
-import { ExternalLink } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { useInView } from 'react-intersection-observer';
-import ecommerce from "../assets/Images/Projects/freshcart-logo.svg";
-import Weather from "../assets/Images/Projects/Apple-Weather-app.webp";
-import Games from "../assets/Images/Projects/gamesApp.webp";
-import login from "../assets/Images/Projects/smartLogin.webp";
-import bookmarker from "../assets/Images/Projects/BookMarker.webp";
-import ToDo from "../assets/Images/Projects/todo_app_icon.webp";
-
-// Project type definition
-interface Project {
-  id: number;
-  title: string;
-  image: string;
-  link: string;
-}
-
-const Portfolio: React.FC = () => {
-  const { t } = useTranslation();
-  const [ref, inView] = useInView({
-    triggerOnce: true,
-    threshold: 0.1,
-  });
-
-  // Sample project data
-  const projects: Project[] = [
-    {
-      id: 1,
-      title: 'Fresh cart E-Commerce',
-      image: ecommerce,
-      link: 'https://e-commerce-alpha-green-53.vercel.app/',
-    },
-    {
-      id: 2,
-      title: 'Weather App',
-      image: Weather,
-      link: 'https://whether-app-tau.vercel.app/',
-    },
-    {
-      id: 3,
-      title: 'Games App',
-      image: Games,
-      link: 'https://games-app-brown.vercel.app/',
-    },
-    {
-      id: 4,
-      title: 'Smart login sample',
-      image: login,
-      link: 'https://smart-login-navy.vercel.app/',
-    },
-    {
-      id: 5,
-      title: 'BookMarker',
-      image: bookmarker,
-      link: 'https://book-marker-one.vercel.app/',
-    },
-    {
-      id: 6,
-      title: 'To-Do app',
-      image: ToDo,
-      link: 'https://to-do-list-nine-chi-78.vercel.app/',
-    },
-  ];
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.5,
-      },
-    },
-  };
-
-  return (
-    <section id="portfolio" className="py-20 bg-gray-50">
-      <div className="container mx-auto px-4 md:px-6">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-secondary-900 mb-4">
-            {t('portfolio.title')}
-          </h2>
-          <div className="h-1 w-24 bg-primary-500 mx-auto mb-8"></div>
-        </div>
-
-        <motion.div
-          ref={ref}
-          variants={containerVariants}
-          initial="hidden"
-          animate={inView ? "visible" : "hidden"}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+﻿import { useState } from 'react';
+import { ArrowUpRight, Play } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import Reveal from './Reveal';
+import ProjectVideo from './ProjectVideo';
+import { useCopy } from '../hooks/useCopy';
+import { projects, type Project } from '../data/projects';
+export default function Portfolio() {
+  const { copy } = useCopy();
+  const [active, setActive] = useState(0);
+  const [videoProject, setVideoProject] = useState<Project | null>(null);
+  const preview = (project: Project) => (
+    <div className={`project-visual-wrap project-${project.theme}`}>
+      <div className="project-browser-bar mono" dir="ltr">
+        <span className="browser-dots">
+          <i />
+          <i />
+          <i />
+        </span>
+        <span>{new URL(project.link).hostname}</span>
+        <ArrowUpRight size={12} />
+      </div>
+      {project.video ? (
+        <button
+          className="project-media-button"
+          onClick={() => setVideoProject(project)}
+          aria-label={copy(
+            `Watch ${project.title} video`,
+            `شاهد فيديو ${project.title}`,
+          )}
+          aria-haspopup="dialog"
         >
-          {projects.map((project) => (
-            <motion.div
+          <img
+            src={project.image}
+            alt={copy(
+              'Terraline software walkthrough preview',
+              'معاينة جولة نظام Terraline',
+            )}
+            width={1280}
+            height={800}
+            loading="lazy"
+          />
+          <span className="video-play-circle">
+            <Play size={28} fill="currentColor" />
+          </span>
+          <span className="video-caption mono">
+            {copy('INSIDE THE SYSTEM', 'جولة داخل النظام')}
+            <bdi dir="ltr">01:19 ↗</bdi>
+          </span>
+        </button>
+      ) : (
+        <a
+          className="project-media-link"
+          href={project.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={copy(
+            `Explore ${project.title}`,
+            `استكشف ${project.title}`,
+          )}
+        >
+          <img
+            src={project.image}
+            alt={copy(
+              `${project.title} website screenshot`,
+              `صورة من موقع ${project.title}`,
+            )}
+            width={1280}
+            height={889}
+            loading="lazy"
+            decoding="async"
+          />
+          <span className="image-open">
+            <ArrowUpRight size={24} />
+          </span>
+        </a>
+      )}
+    </div>
+  );
+  return (
+    <section id="portfolio" className="work-section section shell">
+      <Reveal>
+        <div className="section-kicker">
+          <span className="eyebrow">
+            01 / {copy('PROOF OF WORK', 'من أعمالي')}
+          </span>
+          <span className="mono">
+            {copy(
+              'FIVE PROJECTS. ZERO FILLER.',
+              'خمسة مشاريع في مجالات مختلفة.',
+            )}
+          </span>
+        </div>
+        <div className="section-heading">
+          <h2>
+            {copy('SELECTED', 'أعمال')}
+            <br />
+            <span className="outlined-heading">
+              {copy('IMPACT', 'مختارة')}
+              <span className="accent">.</span>
+            </span>
+          </h2>
+          <div className="work-intro">
+            <span className="work-total">
+              05
+              <ArrowUpRight size={27} />
+            </span>
+            <p>
+              {copy(
+                'Real products, different worlds. Scroll through the thinking, then step inside the experience.',
+                'لكل مشروع احتياجاته وتفاصيله. هنا ستجد نبذة عن الفكرة، وأبرز المزايا، ورابطًا لتجربة الموقع بنفسك.',
+              )}
+            </p>
+          </div>
+        </div>
+      </Reveal>
+      <div className="work-stage">
+        <div className="project-stories">
+          {projects.map((project, index) => (
+            <motion.article
+              id={`work-${project.id}`}
               key={project.id}
-              variants={itemVariants}
-              className="bg-white rounded-lg overflow-hidden shadow-md group"
+              className={`project-card project-story ${active === index ? 'story-active' : ''}`}
+              onViewportEnter={() => setActive(index)}
+              viewport={{ amount: 0.3 }}
             >
-              <div className="relative overflow-hidden">
-                <div className="aspect-video overflow-hidden rounded-xl flex justify-center items-center">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-1/2 h-fit object-cover mx-auto  transition-transform duration-500 group-hover:scale-110"
-                    loading="lazy"
-                    srcSet={`${project.image}?w=300 300w, ${project.image}?w=600 600w, ${project.image}?w=1200 1200w`}
-                    sizes="(max-width: 600px) 300px, (max-width: 1200px) 600px, 1200px"
-                  />
+              <div className="project-copy">
+                <div className="project-label mono">
+                  <bdi dir="ltr">/{String(index + 1).padStart(2, '0')}</bdi>
+                  {copy(...project.label)}
                 </div>
-
-
-                <div className="absolute inset-0 bg-primary-500 bg-opacity-80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <h3>
+                  <bdi dir="ltr">
+                    {project.title}
+                    <span className="accent">.</span>
+                  </bdi>
+                </h3>
+                <h4>{copy(...project.subtitle)}</h4>
+                <p>{copy(...project.description)}</p>
+                <ul className="project-features">
+                  {project.features.map((feature) => (
+                    <li key={feature[0]}>{copy(...feature)}</li>
+                  ))}
+                </ul>
+                <div className="project-links">
+                  {project.video && (
+                    <button
+                      className="button button-blue"
+                      onClick={() => setVideoProject(project)}
+                      aria-haspopup="dialog"
+                    >
+                      <Play size={16} fill="currentColor" />
+                      {copy('Play walkthrough', 'شاهد شرح النظام')}
+                    </button>
+                  )}
                   <a
+                    className="inline-link"
                     href={project.link}
-                    className="bg-white text-primary-500 p-3 rounded-full hover:bg-primary-100 transition-colors"
-                    target='_blank'
+                    target="_blank"
+                    rel="noopener noreferrer"
                   >
-                    <ExternalLink size={24} />
+                    {copy(
+                      project.video ? 'Open app' : 'Visit website',
+                      project.video ? 'فتح النظام' : 'زيارة الموقع',
+                    )}
+                    <ArrowUpRight size={18} />
                   </a>
                 </div>
+                {project.video && (
+                  <span className="project-note">
+                    {copy(
+                      '01:19 interactive walkthrough · Live app requires sign-in.',
+                      'فيديو توضيحي: دقيقة و19 ثانية · استخدام النظام يتطلب تسجيل الدخول.',
+                    )}
+                  </span>
+                )}
               </div>
-              <div className="p-6">
-                <h3 className="text-xl font-bold text-secondary-900 mb-2">{project.title}</h3>
-                <p className="text-primary-500"></p>
-              </div>
-            </motion.div>
+              <div className="mobile-project-preview">{preview(project)}</div>
+            </motion.article>
           ))}
-        </motion.div>
+        </div>
+        <div className="work-screen">
+          <div className="screen-top mono">
+            <span>
+              <i className="status-dot" />{' '}
+              {copy('PROJECT PREVIEW', 'معاينة المشروع')}
+            </span>
+            <bdi dir="ltr">0{active + 1} — 05</bdi>
+          </div>
+          <div className="screen-viewport">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={projects[active].id}
+                initial={{ opacity: 0, y: 25, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -15, scale: 0.98 }}
+                transition={{ duration: 0.35 }}
+              >
+                {preview(projects[active])}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+          <div className="screen-bottom">
+            <span className="mono">
+              {copy('SCROLL TO EXPLORE', 'تصفّح بقية المشاريع')} ↓
+            </span>
+            <nav
+              className="project-dots"
+              aria-label={copy('Jump to project', 'انتقل إلى مشروع')}
+            >
+              {projects.map((project, index) => (
+                <a
+                  key={project.id}
+                  href={`#work-${project.id}`}
+                  className={index === active ? 'selected' : ''}
+                  aria-label={project.title}
+                  aria-current={index === active ? 'true' : undefined}
+                >
+                  <span>0{index + 1}</span>
+                </a>
+              ))}
+            </nav>
+          </div>
+        </div>
       </div>
+      {videoProject && (
+        <ProjectVideo
+          project={videoProject}
+          onClose={() => setVideoProject(null)}
+        />
+      )}
     </section>
   );
-};
-
-export default Portfolio;
+}
