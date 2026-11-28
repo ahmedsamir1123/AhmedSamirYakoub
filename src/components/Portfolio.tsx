@@ -153,7 +153,9 @@ export default function Portfolio() {
                       {copy('Play walkthrough', 'شاهد شرح النظام')}
                     </button>
                   )}
-                  <a
+                  {
+                    !project.video && (
+                        <a
                     className="inline-link"
                     href={project.link}
                     target="_blank"
@@ -165,6 +167,20 @@ export default function Portfolio() {
                     )}
                     <ArrowUpRight size={18} />
                   </a>
+                    )
+                  }
+                  {/* <a
+                    className="inline-link"
+                    href={project.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {copy(
+                      project.video ? 'Open app' : 'Visit website',
+                      project.video ? 'فتح النظام' : 'زيارة الموقع',
+                    )}
+                    <ArrowUpRight size={18} />
+                  </a> */}
                 </div>
                 {project.video && (
                   <span className="project-note">
